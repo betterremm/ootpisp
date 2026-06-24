@@ -1,0 +1,21 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'by.betterremm'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // api: BSON types are used by transport plugins (Bicycle, Submarine, etc.)
+    api 'org.mongodb:bson:4.11.1'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(22)
+    }
+}

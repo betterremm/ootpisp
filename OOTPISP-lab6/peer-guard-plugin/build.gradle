@@ -1,0 +1,20 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'by.betterremm'
+version = '1.0-SNAPSHOT'
+
+dependencies {
+    compileOnly project(':plugin-api')
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(22)
+    }
+}
+
+jar {
+    archiveBaseName.set('peer-guard-plugin')
+}

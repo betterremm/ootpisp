@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+group = 'by.betterremm'
+version = '1.0-SNAPSHOT'
+
+dependencies {
+    implementation project(':plugin-api')
+    implementation 'org.mongodb:bson:4.11.1'
+}
+
+javafx {
+    version = '22.0.2'
+    modules = ['javafx.controls']
+}
+
+application {
+    mainClass = 'Main'
+    applicationDefaultJvmArgs = [
+            '--enable-native-access=javafx.graphics',
+            '--enable-native-access=javafx.controls',
+            '--enable-native-access=javafx.base',
+    ]
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(22)
+    }
+}
+
+tasks.named('run', JavaExec) {
+    dependsOn 'copyPlugins'
+}
+
+tasks.register('copyPlugins', Copy) {
+    dependsOn ':bicycle-plugin:jar', ':submarine-plugin:jar', ':checksum-plugin:jar'
+    from(project(':bicycle-plugin').layout.buildDirectory.dir('libs')) {
+        include 'bicycle-plugin*.jar'
+        exclude '*-plain.jar'
+        rename { 'bicycle-plugin.jar' }
+    }
+    from(project(':submarine-plugin').layout.buildDirectory.dir('libs')) {
+        include 'submarine-plugin*.jar'
+        exclude '*-plain.jar'
+        rename { 'submarine-plugin.jar' }
+    }
+    from(project(':checksum-plugin').layout.buildDirectory.dir('libs')) {
+        include 'checksum-plugin*.jar'
+        exclude '*-plain.jar'
+        rename { 'checksum-plugin.jar' }
+    }
+    into layout.projectDirectory.dir('plugins')
+}
+
+tasks.register('signPlugins', JavaExec) {
+    dependsOn 'copyPlugins'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'plugin.PluginSigner'
+    doFirst {
+        def pluginsDir = layout.projectDirectory.dir('plugins').asFile
+        pluginsDir.listFiles({ it.name.endsWith('.jar') } as FileFilter)?.each { jar ->
+            def signed = new File(pluginsDir, jar.name.replace('.jar', '-signed.jar'))
+            args jar.absolutePath, signed.absolutePath, jar.name
+        }
+    }
+}

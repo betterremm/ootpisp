@@ -1,0 +1,21 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'by.betterremm'
+version = '1.0-SNAPSHOT'
+
+dependencies {
+    implementation project(':plugin-api')
+    implementation 'org.mongodb:bson:4.11.1'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(22)
+    }
+}
+
+jar {
+    archiveBaseName.set('bicycle-plugin')
+}
